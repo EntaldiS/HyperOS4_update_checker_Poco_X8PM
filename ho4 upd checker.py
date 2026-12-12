@@ -8,7 +8,7 @@ def time_stamp (is_monitoring):   #логирование на перезапи�
 	with open ('checkUpdate.txt', 'w', encoding = 'utf-8') as file:
 		now = datetime.now ()
 		string_format = now.strftime ('%Y-%m-%d %H:%M:%S') #обычный лог проверки
-		if is_monitoring == False: #обновление доступно, больше не мониторим
+		if not is_monitoring: #обновление доступно, больше не мониторим
 			file.write (f"{string_format}\n===ОБНОВЛЕНИЕ ДОСТУПНО!===")
 		else:
 			file.write(f"{string_format}\n")
@@ -38,7 +38,7 @@ def get_all_cells (url): #вырезает из html dom текстовые яч
 
 def check_update (global_table_cells, old_version, is_monitoring): #сверяет данные ячеек с меня интересующими
 	if global_table_cells[1].string == 'Not yet' and old_version.casefold () in global_table_cells[2].string.casefold ():
-		print (f"Обновления НЕТ\n")
+		print ("Обновления НЕТ\n")
 		return is_monitoring
 	else:
 		print ("Обновление ПРИЛЕТЕЛО!!!")
