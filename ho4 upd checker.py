@@ -2,13 +2,12 @@
 from datetime import datetime
 import winsound
 import requests
-import time
 from bs4 import BeautifulSoup
 
 def time_stamp (is_monitoring):   #логирование на перезапись последней проверки
-	with open ('checkUpdate.txt', 'w') as file:
+	with open ('checkUpdate.txt', 'w', encoding = 'utf-8') as file:
 		now = datetime.now ()
-		string_format = now.strftime ('%Y-%m-%d %H:%M:%S')
+		string_format = now.strftime ('%Y-%m-%d %H:%M:%S') #обычный лог проверки
 		if is_monitoring == False: #обновление доступно, больше не мониторим
 			file.write (f"{string_format}\n===ОБНОВЛЕНИЕ ДОСТУПНО!===")
 		else:
@@ -21,33 +20,49 @@ def notification():      #издает звуковой сигнал
 	input () #для обратной связи с юзером
 
 def get_all_cells (url): #вырезает из html dom текстовые ячейки из таблицы
-	response = requests.get (url)
+	try:
+		response = requests.get (url, timeout = 10)
+		response.raise_for_status()
+	except requests.RequestException as err_msg:
+		print (f'Ошибка при подключении к сайту {err_msg}')
+		return None
+
 	dom = BeautifulSoup (response.text, "html5lib")
-	global_table_cells = dom.find ('tbody').find_all ('td')
+	tbody = dom.find ('tbody')
+	if not tbody:
+		print ('Таблица на сайте не найдена!')
+		return None
+
+	global_table_cells = tbody.find_all ('td')
 	return global_table_cells
 
-def check_update (global_table_cells, old_version, isMonitoring): #сверяет данные ячеек с меня интересующими
+def check_update (global_table_cells, old_version, is_monitoring): #сверяет данные ячеек с меня интересующими
 	if global_table_cells[1].string == 'Not yet' and old_version.casefold () in global_table_cells[2].string.casefold ():
 		print (f"Обновления НЕТ\n")
-		return isMonitoring
+		return is_monitoring
 	else:
 		print ("Обновление ПРИЛЕТЕЛО!!!")
-		isMonitoring = False
-		return isMonitoring #нужен для дальнейшего выхода из функции в мейне
+		is_monitoring = False
+		return is_monitoring #нужен для дальнейшего выхода из функции в мейне
 
 def main ():
 	url = 'https://xiaomifirmware.com/firmware/dash/#xf-global'
 	old_version = 'OS3.0.304.0.WPLMIXM'
-	isMonitoring = True
+	is_monitoring = True
 
-	isMonitoring = check_update(get_all_cells(url), old_version, isMonitoring)
+	table_cells = get_all_cells(url)
 
-	if isMonitoring == False: #если обновление прилетело, играем звук и пишем лог
-		notification()
-		time_stamp(isMonitoring)
+	if table_cells is None: #ловим исключения при подключении к сайту, а также в парсе dom
 		return
 
-	time_stamp(isMonitoring) #если нет то обычная временная метка
+	is_monitoring = check_update(table_cells, old_version, is_monitoring)
+
+	if not is_monitoring: #если обновление прилетело, играем звук и пишем лог
+		notification()
+		time_stamp(is_monitoring)
+		return
+
+	time_stamp(is_monitoring) #если нет то обычная временная метка
 
 if __name__ == "__main__":
 	main()
