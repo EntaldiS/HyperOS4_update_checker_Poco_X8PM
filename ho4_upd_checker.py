@@ -39,7 +39,8 @@ def get_all_cells(url):  # вырезает из html dom текстовые я�
         return None
 
     global_table_cells = tbody.find_all('td')
-    if len(global_table_cells) < 2: #если менее 2х ячеек, то ошибка
+    if len(global_table_cells) < 3: #если менее 3х ячеек, то ошибка
+        print('Спарсилось меньше 3х ячеек таблицы!')
         return None
     else:
         return global_table_cells
