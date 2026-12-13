@@ -39,7 +39,10 @@ def get_all_cells(url):  # вырезает из html dom текстовые я�
         return None
 
     global_table_cells = tbody.find_all('td')
-    return global_table_cells
+    if len(global_table_cells) < 2: #если менее 2х ячеек, то ошибка
+        return None
+    else:
+        return global_table_cells
 
 
 def check_update(global_table_cells, old_version, is_monitoring):  # сверяет данные ячеек с меня интересующими
@@ -59,7 +62,7 @@ def main():
 
     table_cells = get_all_cells(url)
 
-    if len(table_cells) < 2 or table_cells is None:  # смотрим чтобы в списке ячеек было не менее 2х эл-ов + чтобы список не был пустым
+    if table_cells is None:  # проверка списка. если были ошибки в его формировании, то он будет None
         return
 
     is_monitoring = check_update(table_cells, old_version, is_monitoring)
@@ -70,7 +73,6 @@ def main():
         return
 
     time_stamp(is_monitoring)  # если нет то обычная временная метка
-
 
 if __name__ == "__main__":
     main()
