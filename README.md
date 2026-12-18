@@ -1,2 +1,2 @@
 # Update HyperOS 4 checker
-Проверяет вышло ли обновление hyper os 4 для Poco X8 Pro Max на одном сайте или нет
+## It chekhs wether Hyper OS4 update is released and notifies if so
